@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   build-test-publish:
-    runs-on: ubutuntu-latest
+    runs-on: ubuntu-latest
 
     steps:
       # step-1: Checkout the code
