@@ -180,6 +180,14 @@
     </dependency>
   </dependencies>
 
+  <distributionManagement>
+    <repository>
+      <id>github</id>
+      <name>GitHub Packages</name>
+      <url>https://maven.pkg.github.com/shivasolera/spring-petclinic</url>
+    </repository>
+  </distributionManagement>
+
   <build>
     <plugins>
       <plugin>

@@ -1,1 +1,44 @@
 # This file is to build the project and run the tests and store the artifacts in jfrog and build the docker image and push it to dockerhub.
+
+name: build, test and store
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build-test-publish:
+    runs-on: ubutuntu-latest
+
+    steps:
+      # step-1: Checkout the code
+      - name: checkout the code
+        uses: actions/checkout@v3
+
+      # step-2: Install java
+      - name: Install Java
+        uses: actions/setup-java@v3
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+          cache: 'maven'
+
+      # step-3: build the project
+      - name: Build and test using Maven
+        run: mvn clean complile
+
+      # step-4: run the test cases
+      - name: Run the test cases
+        run: mvn test
+
+      # Step 5: Publish Artifact to GitHub Packages
+      - name: Publish to GitHub Packages
+        if: github.event_name == 'push'
+        run: mvn deploy
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
