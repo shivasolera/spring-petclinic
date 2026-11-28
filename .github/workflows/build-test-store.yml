@@ -30,7 +30,7 @@ jobs:
 
       # step-3: build the project
       - name: Build and test using Maven
-        run: mvn clean complile
+        run: mvn clean compile
 
       # step-4: run the test cases
       - name: Run the test cases
