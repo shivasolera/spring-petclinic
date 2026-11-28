@@ -1,0 +1,1 @@
+# This file is to build the project and run the tests and store the artifacts in jfrog and build the docker image and push it to dockerhub.
