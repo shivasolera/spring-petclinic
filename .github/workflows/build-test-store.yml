@@ -39,6 +39,6 @@ jobs:
       # Step 5: Publish Artifact to GitHub Packages
       - name: Publish to GitHub Packages
         if: github.event_name == 'push'
-        run: mvn deploy -Drevision=${{ steps.tag.outputs.new_tag }}
+        run: mvn deploy
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
