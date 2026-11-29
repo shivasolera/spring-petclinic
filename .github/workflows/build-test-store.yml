@@ -46,17 +46,48 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
+      - name: Build and load image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: |
+            spring-petclinic:${{ github.sha }}
+            spring-petclinic:latest
+
+      - name: Smoke test image
+        run: |
+          docker run -d --name petclinic -p 8080:8080 \
+            spring-petclinic:${{ github.sha }}
+          
+          trap 'docker rm -f petclinic >/dev/null 2>&1 || true' EXIT
+          
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://localhost:8080/actuator/health; then
+              echo "Application is healthy"
+              docker rm -f petclinic
+              exit 0
+            fi
+            sleep 2
+          done
+          
+          echo "Application did not become healthy"
+          docker logs petclinic
+          exit 1
+
       - name: Log in to Docker Hub
         uses: docker/login-action@v3
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      - name: Build and push Docker image
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          push: true
-          tags: |
-            ${{ secrets.DOCKERHUB_USERNAME }}/spring-petclinic:latest
+      - name: Push image
+        run: |
+          docker tag spring-petclinic:${{ github.sha }} \
             ${{ secrets.DOCKERHUB_USERNAME }}/spring-petclinic:${{ github.sha }}
+          
+          docker tag spring-petclinic:${{ github.sha }} \
+            ${{ secrets.DOCKERHUB_USERNAME }}/spring-petclinic:latest
+          
+          docker push ${{ secrets.DOCKERHUB_USERNAME }}/spring-petclinic:${{ github.sha }}
+          docker push ${{ secrets.DOCKERHUB_USERNAME }}/spring-petclinic:latest
