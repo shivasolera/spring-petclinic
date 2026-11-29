@@ -3,7 +3,7 @@ WORKDIR /app
 
 COPY . .
 
-RUN chmod +X mvnw && ./mvnw -B -pcss -DskipTests package
+RUN chmod +X mvnw && ./mvnw -B -P css -DskipTests package
 
 
 FROM eclipse-temurin:17-jre-alpine
